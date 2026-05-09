@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Singularity — real-time WebGL2 universe simulation with relativistic black holes, procedural galaxies, Rayleigh-Mie atmospheres, and free-flight navigation." />
+    <meta name="theme-color" content="#000000" />
+    <title>Singularity — Real-Time Universe Simulation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="universe-canvas"></canvas>
+
+      <!-- ── Loading Screen ── -->
+      <div id="loading-screen">
+        <div class="loader-inner">
+          <div class="loader-ring"></div>
+          <div class="loader-ring loader-ring--2"></div>
+          <div class="loader-ring loader-ring--3"></div>
+          <h1 class="loader-title">SINGULARITY</h1>
+          <p class="loader-subtitle">Initializing Universe</p>
+          <div class="loader-progress-bar"><div id="loader-fill" class="loader-progress-fill"></div></div>
+          <p id="loader-status" class="loader-status">Bootstrapping engine…</p>
+        </div>
+      </div>
+
+      <!-- ── Main HUD ── -->
+      <div id="hud" class="hidden">
+
+        <!-- Top bar -->
+        <header class="hud-header">
+          <div class="hud-logo">
+            <span class="hud-logo-icon">◉</span>
+            <span class="hud-logo-text">SINGULARITY</span>
+          </div>
+          <div class="hud-coords">
+            <span class="hud-label">POSITION</span>
+            <span id="hud-position" class="hud-value mono">0.000 / 0.000 / 0.000</span>
+          </div>
+          <div class="hud-coords">
+            <span class="hud-label">SCALE</span>
+            <span id="hud-scale" class="hud-value mono">Galactic</span>
+          </div>
+          <div class="hud-coords">
+            <span class="hud-label">NEAREST</span>
+            <span id="hud-nearest" class="hud-value mono">—</span>
+          </div>
+          <div class="hud-fps-block">
+            <span id="hud-fps" class="hud-fps-value">60</span>
+            <span class="hud-label">FPS</span>
+          </div>
+        </header>
+
+        <!-- Object info panel (left) -->
+        <div id="object-panel" class="side-panel hidden">
+          <button id="panel-close" class="panel-close">✕</button>
+          <div class="panel-header">
+            <span class="panel-icon" id="object-icon">●</span>
+            <div>
+              <h2 id="object-name" class="panel-title">—</h2>
+              <p id="object-type" class="panel-type">—</p>
+            </div>
+          </div>
+          <div class="panel-stats" id="panel-stats"></div>
+        </div>
+
+        <!-- ── Spawner Sidebar (right) ── -->
+        <div id="spawner-panel" class="spawner-panel">
+          <div class="spawner-header">
+            <span class="spawner-title">ADD OBJECT</span>
+            <button id="spawner-toggle" class="spawner-toggle" title="Toggle spawner">☰</button>
+          </div>
+          <div id="spawner-body" class="spawner-body">
+            <p class="spawner-hint">Object spawns at camera focus point.</p>
+
+            <div class="spawner-section">SINGULARITIES</div>
+            <button class="spawn-btn" data-type="schwarzschild_bh">
+              <span class="spawn-icon">⬤</span>
+              <div><span class="spawn-name">Schwarzschild BH</span><span class="spawn-desc">Non-rotating • 10 M☉</span></div>
+            </button>
+            <button class="spawn-btn" data-type="kerr_bh">
+              <span class="spawn-icon" style="color:#fb923c">◉</span>
+              <div><span class="spawn-name">Kerr BH</span><span class="spawn-desc">a/M=0.95 • 20 M☉</span></div>
+            </button>
+            <button class="spawn-btn" data-type="supermassive_bh">
+              <span class="spawn-icon" style="color:#c084fc">◎</span>
+              <div><span class="spawn-name">Supermassive BH</span><span class="spawn-desc">10⁹ M☉ • Galactic core</span></div>
+            </button>
+
+            <div class="spawner-section">STELLAR REMNANTS</div>
+            <button class="spawn-btn" data-type="neutron_star">
+              <span class="spawn-icon" style="color:#67e8f9">✦</span>
+              <div><span class="spawn-name">Neutron Star</span><span class="spawn-desc">Pulsar • 1.4 M☉</span></div>
+            </button>
+            <button class="spawn-btn" data-type="white_dwarf">
+              <span class="spawn-icon" style="color:#e2e8f0">★</span>
+              <div><span class="spawn-name">White Dwarf</span><span class="spawn-desc">Carbon-oxygen • 0.6 M☉</span></div>
+            </button>
+
+            <div class="spawner-section">MAIN SEQUENCE</div>
+            <button class="spawn-btn" data-type="star_o">
+              <span class="spawn-icon" style="color:#bfdbfe">●</span>
+              <div><span class="spawn-name">O-type Star</span><span class="spawn-desc">Blue giant • ~30 M☉</span></div>
+            </button>
+            <button class="spawn-btn" data-type="star_g">
+              <span class="spawn-icon" style="color:#fde68a">●</span>
+              <div><span class="spawn-name">G-type Star</span><span class="spawn-desc">Sun-like • 1 M☉</span></div>
+            </button>
+            <button class="spawn-btn" data-type="star_m">
+              <span class="spawn-icon" style="color:#fca5a5">●</span>
+              <div><span class="spawn-name">M-type Star</span><span class="spawn-desc">Red dwarf • 0.3 M☉</span></div>
+            </button>
+
+            <div class="spawner-section">PLANETS</div>
+            <button class="spawn-btn" data-type="planet_earth">
+              <span class="spawn-icon" style="color:#34d399">🌍</span>
+              <div><span class="spawn-name">Terrestrial</span><span class="spawn-desc">Earth-like atmosphere</span></div>
+            </button>
+            <button class="spawn-btn" data-type="planet_gas">
+              <span class="spawn-icon" style="color:#f59e0b">🪐</span>
+              <div><span class="spawn-name">Gas Giant</span><span class="spawn-desc">Banded + rings</span></div>
+            </button>
+            <button class="spawn-btn" data-type="planet_ice">
+              <span class="spawn-icon" style="color:#7dd3fc">❄</span>
+              <div><span class="spawn-name">Ice World</span><span class="spawn-desc">Frozen ocean world</span></div>
+            </button>
+
+            <div class="spawner-section">STRUCTURES</div>
+            <button class="spawn-btn" data-type="galaxy">
+              <span class="spawn-icon" style="color:#a78bfa">🌀</span>
+              <div><span class="spawn-name">Galaxy</span><span class="spawn-desc">Spiral • 200B stars</span></div>
+            </button>
+            <button class="spawn-btn" data-type="nebula">
+              <span class="spawn-icon" style="color:#f9a8d4">☁</span>
+              <div><span class="spawn-name">Nebula</span><span class="spawn-desc">Emission • stellar nursery</span></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Camera Mode Toggle ── -->
+        <div class="cam-mode-bar">
+          <button id="btn-orbit" class="cam-btn active" title="Orbit mode">⊙ ORBIT</button>
+          <button id="btn-fly"   class="cam-btn"        title="Free flight">✈ FLY</button>
+          <button id="btn-cinematic" class="cam-btn"    title="Cinematic tour">◈ CINEMATIC</button>
+          <span class="cam-divider">|</span>
+          <button id="btn-q0" class="cam-btn q-btn"     title="Low quality — fastest">LOW</button>
+          <button id="btn-q1" class="cam-btn q-btn active" title="Medium quality">MED</button>
+          <button id="btn-q2" class="cam-btn q-btn"     title="High quality">HIGH</button>
+        </div>
+
+        <!-- ── Fly controls hint ── -->
+        <div id="fly-hint" class="fly-hint hidden">
+          WASD · Move &nbsp;|&nbsp; Mouse · Look &nbsp;|&nbsp; Q/E · Roll &nbsp;|&nbsp; Shift · Boost &nbsp;|&nbsp; ESC · Exit fly
+        </div>
+
+        <!-- ── Minimap ── -->
+        <canvas id="minimap" class="minimap" width="180" height="180"></canvas>
+
+        <!-- ── Controls legend ── -->
+        <div id="controls-panel" class="controls-panel">
+          <div class="ctrl-row"><span class="ctrl-key">DRAG</span><span class="ctrl-desc">Orbit</span></div>
+          <div class="ctrl-row"><span class="ctrl-key">SCROLL</span><span class="ctrl-desc">Zoom</span></div>
+          <div class="ctrl-row"><span class="ctrl-key">CLICK</span><span class="ctrl-desc">Select</span></div>
+          <div class="ctrl-row"><span class="ctrl-key">R</span><span class="ctrl-desc">Reset</span></div>
+          <div class="ctrl-row"><span class="ctrl-key">F</span><span class="ctrl-desc">Fly mode</span></div>
+        </div>
+
+      </div><!-- /#hud -->
+    </div><!-- /#app -->
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
